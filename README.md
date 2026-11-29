@@ -2,7 +2,6 @@
 
 VocalKart is a voice-first wholesale ordering platform for kirana (grocery) stores. Store owners request access, verify their phone with an OTP, and start a call from the web app. The backend places an outbound SIP call to their phone and dispatches **Raj**, a Hindi/Hinglish voice agent, into the LiveKit room. Raj checks the live catalog, confirms the order, sends a WhatsApp summary, and deducts stock.
 
-> Live demo: [https://vocal-kart-voice-agent.onrender.com](https://vocal-kart-voice-agent.onrender.com)
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)](https://fastapi.tiangolo.com/)
