@@ -333,8 +333,6 @@ def get_client_ip(request: Request) -> str:
 
 # Rate limiting — in-memory call log (resets on restart)
 call_log: dict[str, list[datetime]] = {}
-PHONE_CALL_LIMIT = 10
-IP_CALL_LIMIT = 10
 
 # Rate Limiting Implementation ->
 def is_rate_limited(phone: str, ip: str) -> bool:
@@ -347,18 +345,20 @@ def is_rate_limited(phone: str, ip: str) -> bool:
         if not call_log[key]:
             del call_log[key]
 
+    # Checks phone limit ->
     phone_key = f"phone:{phone}"
-    if len(call_log.get(phone_key, [])) >= PHONE_CALL_LIMIT:
-        return True
+    if len(call_log.get(phone_key, [])) >= 2:
+        return True # User has hit the max rate limit. Denied to call the agent!!
 
+    # Check IP limit ->
     ip_key = f"ip:{ip}"
-    if len(call_log.get(ip_key, [])) >= IP_CALL_LIMIT:
-        return True
-
+    if len(call_log.get(ip_key, [])) >= 5:
+        return True # User has hit the max rate limit. Denied to call the agent!!
+    
     call_log.setdefault(phone_key, []).append(now)
     call_log.setdefault(ip_key, []).append(now)
 
-    return False
+    return False # User has not hit the max rate limit. Allowed to call the agent!!
 
 async def verify_turnstile(token: str | None) -> bool:
     if not TURNSTILE_SECRET_KEY or not token:

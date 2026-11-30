@@ -20,7 +20,7 @@ async def call_number(phone_number: str):
         trunk = await lk.sip.create_outbound_trunk(
             api.CreateSIPOutboundTrunkRequest(
                 trunk=api.SIPOutboundTrunkInfo(
-                    name="vocalkart-outbound",
+                    name="vobiz-outbound",
                     address=os.environ["VOBIZ_SIP_DOMAIN"],
                     auth_username=os.environ["VOBIZ_USERNAME"],
                     auth_password=os.environ["VOBIZ_PASSWORD"],
