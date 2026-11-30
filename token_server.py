@@ -347,12 +347,12 @@ def is_rate_limited(phone: str, ip: str) -> bool:
 
     # Checks phone limit ->
     phone_key = f"phone:{phone}"
-    if len(call_log.get(phone_key, [])) >= 2:
+    if len(call_log.get(phone_key, [])) >= 15:
         return True # User has hit the max rate limit. Denied to call the agent!!
 
     # Check IP limit ->
     ip_key = f"ip:{ip}"
-    if len(call_log.get(ip_key, [])) >= 5:
+    if len(call_log.get(ip_key, [])) >= 20:
         return True # User has hit the max rate limit. Denied to call the agent!!
     
     call_log.setdefault(phone_key, []).append(now)

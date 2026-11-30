@@ -1,0 +1,66 @@
+x-app: &app
+  build: .
+  image: vocalkart:local
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vocalkart
+      POSTGRES_DB: vocalkart
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vocalkart -d vocalkart"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    <<: *app
+    command: ["uv", "run", "uvicorn", "token_server:app", "--host", "0.0.0.0", "--port", "3456"]
+    ports:
+      - "3456:3456"
+    volumes:
+      - ./frontend/dist:/app/frontend/dist:ro
+    environment:
+      DATABASE_URL: postgresql+asyncpg://vocalkart@db:5432/vocalkart
+      PUBLIC_URL: http://localhost:3456
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      LIVEKIT_OUTBOUND_TRUNK_ID: ${LIVEKIT_OUTBOUND_TRUNK_ID:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_MOBILE_NUMBER: ${TWILIO_MOBILE_NUMBER:-}
+      TWILIO_WHATSAPP_FROM: ${TWILIO_WHATSAPP_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_SECRET: ${ADMIN_SECRET:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3456/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  agent:
+    <<: *app
+    profiles: ["livekit"]
+    command: ["uv", "run", "agent.py", "start"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://vocalkart@db:5432/vocalkart
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+
+volumes:
+  pgdata:
