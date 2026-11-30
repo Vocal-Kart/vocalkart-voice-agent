@@ -1,11 +1,12 @@
 aiodns>=4.0.4
 asyncpg>=0.30.0
 fastapi>=0.115.0
+greenlet>=3.5.4
 httpx>=0.28.1
 livekit-agents[groq,mcp,sarvam,silero,turn-detector]~=1.6
 livekit-plugins-noise-cancellation~=0.2
 python-dotenv>=1.2.2
-sqlalchemy>=2.0.51
+resend>=0.8.0
+sqlalchemy[asyncio]>=2.0.51
 twilio>=9.10.9
 uvicorn[standard]>=0.34.0
-resend>=0.8.0
